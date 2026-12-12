@@ -1,0 +1,14 @@
+TrustGuard AI — Sample Offline Reference Guide (Digital Media Provenance & Forensics)
+
+1. EXIF Metadata and Social Media Re-encoding
+Most major social media platforms, including Instagram, WhatsApp, and X (Twitter), automatically strip EXIF camera metadata during upload and image recompression. Therefore, the absence of EXIF tags in a downloaded image does not prove that the image was manipulated or AI-generated. Conversely, EXIF fields such as Software or DateTimeOriginal can be modified using standard metadata editors.
+
+2. Error Level Analysis (ELA)
+Error Level Analysis (ELA) re-saves an image as a JPEG at a known quality level (commonly 90% to 95%) and measures the absolute pixel difference between the original and recompressed image. High-contrast edges, sharp text overlays, and varying surface textures naturally exhibit higher ELA differences even in unedited camera photos. ELA is a screening visualization tool and does not provide definitive proof of tampering.
+
+3. Content Credentials (C2PA)
+The Coalition for Content Provenance and Authenticity (C2PA) develops an open technical standard for cryptographic provenance metadata called Content Credentials. Signed C2PA manifests record capture device, editing actions, or generative AI usage when supported by compliant cameras and software tools, though metadata stripping can still remove manifests during unsupported re-uploads.
+
+4. Independent Verification Principle
+Visual authenticity of an image and factual accuracy of an accompanying caption are independent dimensions. An authentic, unedited photograph from an earlier event can be paired with a false or misleading caption (out-of-context miscaptioning), and an AI-generated illustration can accompany a factually accurate statement.
+

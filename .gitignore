@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+
+# Downloaded model weights (large binary files)
+models/*.onnx
+models/*.safetensors
+models/*.bin
+!models/.gitkeep
+
+# Temporary / user uploads
+data/uploads/
+*.tmp
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
