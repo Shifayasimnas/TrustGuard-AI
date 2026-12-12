@@ -49,6 +49,7 @@ TrustGuard-AI/
 - **Backup AI Detector:** [Deckard618/imdet](https://huggingface.co/Deckard618/imdet) (**PE-Core Tiny**, 6M params, `pe_tiny/model.onnx`).
   - Exact preprocessing: resize shorter side to `256` px (bilinear) → center crop `256 × 256` → rescale `[0, 1]` RGB → 2-class `softmax(logits)`.
 - **Graceful Fallback:** If ONNX weights are absent, `AIImageDetector` activates a clearly labeled OpenCV/FFT spectral heuristic so the app never crashes or fabricates model predictions.
+- **Streamlit Community Cloud:** The app downloads the public ONNX weights on its first startup because large model files are intentionally excluded from GitHub. The first boot can take a few minutes. If a download fails or outbound access is unavailable, the app stays available in labeled fallback mode.
 
 ---
 
@@ -72,7 +73,7 @@ GOOGLE_FACT_CHECK_API_KEY=your_key_here
 
 If omitted, TrustGuard AI operates **100% offline** using the local knowledge base.
 
-### 3. Download ONNX Weights (if not already in `models/`)
+### 3. Download ONNX Weights (optional locally; automatic on Streamlit Cloud)
 
 ```python
 from modules.image_detector import (

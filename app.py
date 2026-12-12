@@ -11,7 +11,16 @@ import pandas as pd
 import streamlit as st
 
 from modules.claim_extractor import evaluate_claim_evidence, extract_claims
-from modules.image_detector import AIImageDetector, DEFAULT_AI_THRESHOLD
+from modules.image_detector import (
+    AIImageDetector,
+    DEFAULT_AI_THRESHOLD,
+    DETECTRA_MODEL_PATH,
+    DETECTRA_SHA256,
+    DETECTRA_URL,
+    PE_TINY_MODEL_PATH,
+    PE_TINY_URL,
+    download_model,
+)
 from modules.manipulation_checker import analyze_manipulation
 from modules.offline_retriever import OfflineKnowledgeBase
 from modules.online_retriever import get_fact_check_api_key, search_google_fact_check
@@ -300,6 +309,22 @@ PAGES = [
 
 @st.cache_resource
 def get_detector() -> AIImageDetector:
+    # ONNX weights are intentionally excluded from GitHub. Fetch the public
+    # weights on first hosted startup; a failed download leaves the documented
+    # heuristic fallback available instead of preventing the app from loading.
+    missing_models = []
+    if not DETECTRA_MODEL_PATH.is_file() or DETECTRA_MODEL_PATH.stat().st_size == 0:
+        missing_models.append(("Detectra v3", DETECTRA_URL, DETECTRA_MODEL_PATH, DETECTRA_SHA256))
+    if not PE_TINY_MODEL_PATH.is_file() or PE_TINY_MODEL_PATH.stat().st_size == 0:
+        missing_models.append(("PE-Tiny backup", PE_TINY_URL, PE_TINY_MODEL_PATH, None))
+
+    if missing_models:
+        st.info("First startup: downloading optional public ONNX screening models. This may take a few minutes.")
+        for label, url, path, expected_sha256 in missing_models:
+            try:
+                download_model(url, path, expected_sha256=expected_sha256, timeout=180)
+            except Exception:
+                st.warning(f"{label} could not be downloaded. TrustGuard AI will continue in clearly labeled fallback mode.")
     return AIImageDetector()
 
 

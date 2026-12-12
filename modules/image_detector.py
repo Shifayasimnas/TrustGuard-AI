@@ -79,19 +79,22 @@ def download_model(url: str, dest: Path, expected_sha256: str | None = None, tim
     """Download an ONNX model file safely to disk and verify optional SHA-256."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = dest.with_suffix(dest.suffix + ".part")
-    with requests.get(url, stream=True, timeout=timeout) as resp:
-        resp.raise_for_status()
-        with tmp_path.open("wb") as f:
-            for chunk in resp.iter_content(chunk_size=1024 * 512):
-                if chunk:
-                    f.write(chunk)
-    if expected_sha256:
-        actual = _sha256_file(tmp_path)
-        if actual.lower() != expected_sha256.lower():
-            tmp_path.unlink(missing_ok=True)
-            raise ValueError(f"SHA-256 mismatch for {dest.name}: expected {expected_sha256}, got {actual}")
-    tmp_path.replace(dest)
-    return dest
+    try:
+        with requests.get(url, stream=True, timeout=timeout) as resp:
+            resp.raise_for_status()
+            with tmp_path.open("wb") as f:
+                for chunk in resp.iter_content(chunk_size=1024 * 512):
+                    if chunk:
+                        f.write(chunk)
+        if expected_sha256:
+            actual = _sha256_file(tmp_path)
+            if actual.lower() != expected_sha256.lower():
+                raise ValueError(f"SHA-256 mismatch for {dest.name}; downloaded file was discarded")
+        tmp_path.replace(dest)
+        return dest
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def preprocess_detectra(image: Image.Image, resize: int = 440, crop: int = 384) -> np.ndarray:
