@@ -73,6 +73,14 @@ GOOGLE_FACT_CHECK_API_KEY=your_key_here
 
 If omitted, TrustGuard AI operates **100% offline** using the local knowledge base.
 
+For Streamlit Community Cloud, add the key in the app's **Settings → Secrets** using TOML:
+
+```toml
+GOOGLE_FACT_CHECK_API_KEY = "your_key_here"
+```
+
+Keep this key in Streamlit Secrets; never commit it to GitHub. If no key is configured, the optional online lookup remains in Offline Mode.
+
 ### 3. Download ONNX Weights (optional locally; automatic on Streamlit Cloud)
 
 ```python

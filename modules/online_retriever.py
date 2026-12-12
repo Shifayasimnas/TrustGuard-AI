@@ -24,10 +24,19 @@ def _redact_secrets(message: str, api_key: str) -> str:
 
 
 def get_fact_check_api_key(override_key: str | None = None) -> str:
-    """Return provided API key or load GOOGLE_FACT_CHECK_API_KEY from environment."""
+    """Return an override, environment variable, or Streamlit Cloud secret."""
     if override_key and override_key.strip():
         return override_key.strip()
-    return (os.getenv("GOOGLE_FACT_CHECK_API_KEY") or "").strip()
+    env_key = (os.getenv("GOOGLE_FACT_CHECK_API_KEY") or "").strip()
+    if env_key:
+        return env_key
+    try:
+        import streamlit as st
+
+        return str(st.secrets.get("GOOGLE_FACT_CHECK_API_KEY", "")).strip()
+    except Exception:
+        # Streamlit raises when no secrets file is configured; offline mode is expected.
+        return ""
 
 
 def search_google_fact_check(
